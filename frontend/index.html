@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Virtual Try-On | Experience Fashion in 360°</title>
+  <meta name="description"
+    content="Upload your photo and try on any garment virtually. Powered by IDM-VTON diffusion AI with 360° video generation. No fitting room needed." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- NAVIGATION                                                     -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">
+        <span class="logo-text">AURA.</span>
+      </a>
+      <a href="#tryon-studio" class="nav-cta">Experience Try-On</a>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- HERO SECTION                                                   -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <h1 class="hero-title">
+        The Future of<br /> Fitting Rooms.
+      </h1>
+      <p class="hero-subtitle">
+        Upload your photo. Select a garment. Our AI generates a hyper-realistic virtual try-on instantly.
+      </p>
+      <div class="hero-actions">
+        <a href="#tryon-studio" class="btn-primary" id="hero-cta">
+          Begin Experience
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- TRY-ON STUDIO (MAIN UPLOAD UI)                                -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <section class="tryon-studio" id="tryon-studio">
+    <div class="section-container">
+      <div class="section-header">
+        <h2>Virtual Studio</h2>
+        <p>Prepare your assets for generation.</p>
+      </div>
+
+      <div class="studio-layout">
+        <!-- LEFT: Upload Panel -->
+        <div class="upload-panel">
+          <form id="vton-form" novalidate>
+            <!-- Person Upload -->
+            <div class="upload-card" id="person-upload-card">
+              <input type="file" id="person-file-input" accept="image/*" hidden />
+              <div class="upload-zone" id="person-upload-zone"
+                onclick="document.getElementById('person-file-input').click()">
+                <div class="upload-text">
+                  <h4>Body Photo</h4>
+                  <p>Full-body shot recommended.</p>
+                </div>
+                <div class="upload-buttons" style="display: flex; gap: 8px; flex-direction: column; width: 100%;">
+                  <button type="button" class="btn-outline"
+                    onclick="document.getElementById('person-file-input').click(); event.stopPropagation();">Upload
+                    File</button>
+                  <button type="button" class="btn-outline" onclick="openCamera('person'); event.stopPropagation();">Use
+                    Web Camera</button>
+                </div>
+              </div>
+              <div class="upload-preview hidden" id="person-preview-wrap">
+                <img id="person-preview-img" src="" alt="Person preview" />
+                <button type="button" class="remove-btn" onclick="removeImage('person')">✕</button>
+              </div>
+            </div>
+
+            <!-- Face Upload -->
+            <div class="upload-card" id="face-upload-card">
+              <input type="file" id="face-file-input" accept="image/*" hidden />
+              <div class="upload-zone" id="face-upload-zone"
+                onclick="document.getElementById('face-file-input').click()">
+                <div class="upload-text">
+                  <h4>Face Photo (Optional)</h4>
+                  <p>Close-up for better accuracy.</p>
+                </div>
+                <div class="upload-buttons" style="display: flex; gap: 8px; flex-direction: column; width: 100%;">
+                  <button type="button" class="btn-outline"
+                    onclick="document.getElementById('face-file-input').click(); event.stopPropagation();">Upload
+                    File</button>
+                  <button type="button" class="btn-outline" onclick="openCamera('face'); event.stopPropagation();">Use
+                    Web Camera</button>
+                </div>
+              </div>
+              <div class="upload-preview hidden" id="face-preview-wrap">
+                <img id="face-preview-img" src="" alt="Face preview" />
+                <button type="button" class="remove-btn" onclick="removeImage('face')">✕</button>
+              </div>
+            </div>
+
+            <!-- Garment Upload -->
+            <div class="upload-card" id="garment-upload-card">
+              <input type="file" id="garment-file-input" accept="image/*" multiple hidden />
+              <div class="upload-zone" id="garment-upload-zone"
+                onclick="document.getElementById('garment-file-input').click()">
+                <div class="upload-text">
+                  <h4>Garment Photo</h4>
+                  <p>Flat-lay product image.</p>
+                </div>
+                <div class="upload-buttons" style="display: flex; gap: 8px; flex-direction: column; width: 100%;">
+                  <button type="button" class="btn-outline"
+                    onclick="document.getElementById('garment-file-input').click(); event.stopPropagation();">Upload
+                    File</button>
+                  <button type="button" class="btn-outline" onclick="toggleGarmentGallery(event)">Select from
+                    Library</button>
+                </div>
+              </div>
+              <div class="upload-preview hidden" id="garment-preview-wrap" style="height: auto; padding-bottom: 8px;">
+                <div id="garment-thumbnails" class="multi-preview-container"></div>
+                <div style="padding: 0 12px;">
+                  <button type="button" class="btn-outline" style="width: 100%; padding: 8px;"
+                    onclick="document.getElementById('garment-file-input').click()">+ Add More Garments</button>
+                  <button type="button" class="btn-outline"
+                    style="width: 100%; padding: 8px; margin-top: 8px; border-color: red; color: red;"
+                    onclick="removeImage('garment')">Clear All</button>
+                </div>
+              </div>
+
+              <!-- Garment Library Modal/Section -->
+              <div class="garment-gallery hidden" id="garment-gallery">
+                <p>Choose a sample garment:</p>
+                <div class="gallery-grid">
+                  <img
+                    src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+                    alt="White T-Shirt" onclick="selectSampleGarment(this.src)">
+                  <img
+                    src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+                    alt="Blue Shirt" onclick="selectSampleGarment(this.src)">
+                  <img
+                    src="https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+                    alt="White Sweater" onclick="selectSampleGarment(this.src)">
+                  <img
+                    src="https://images.unsplash.com/photo-1572804013309-82a891411c2a?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+                    alt="Red Dress" onclick="selectSampleGarment(this.src)">
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional Size Inputs -->
+            <div class="size-inputs">
+              <h4 class="size-inputs-label">Smart Fit Parameters</h4>
+              <div class="size-row">
+                <div class="size-field">
+                  <label for="height-input">Height (cm)</label>
+                  <input type="number" id="height-input" name="user_height_cm" placeholder="e.g. 175" min="100"
+                    max="250" />
+                </div>
+                <div class="size-field">
+                  <label for="weight-input">Weight (kg)</label>
+                  <input type="number" id="weight-input" name="user_weight_kg" placeholder="e.g. 60" min="30"
+                    max="300" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Generate Button -->
+            <button type="submit" class="btn-generate" id="generate-btn" disabled>
+              <span id="generate-btn-text">
+                Generate
+              </span>
+              <span id="generate-btn-loading" class="hidden">
+                <span class="spinner"></span>
+                Processing...
+              </span>
+            </button>
+          </form>
+        </div>
+
+        <!-- RIGHT: Results Panel -->
+        <div class="results-panel" id="results-panel">
+          <!-- Idle State -->
+          <div class="results-idle" id="results-idle">
+            <h3>Awaiting Input</h3>
+            <p>Your generated result will appear here.</p>
+          </div>
+
+          <!-- Processing State -->
+          <div class="results-processing hidden" id="results-processing">
+            <div class="spinner-large"></div>
+            <h3>Processing</h3>
+            <div class="processing-steps" id="processing-steps">
+              <div class="proc-step active" id="proc-step-b"><span>Body Mapping</span></div>
+              <div class="proc-step" id="proc-step-c"><span>Inference</span></div>
+              <div class="proc-step" id="proc-step-d"><span>Finalizing</span></div>
+            </div>
+          </div>
+
+          <!-- Done State -->
+          <div class="results-done hidden" id="results-done">
+            <div class="results-tabs">
+              <button class="result-tab active" id="tab-image" onclick="switchTab('image')">Image</button>
+              <button class="result-tab" id="tab-video" onclick="switchTab('video')">360° Video</button>
+            </div>
+            <div class="result-content" id="result-content-image">
+              <div class="result-image-grid" id="result-image-grid"
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; width: 100%;">
+                <!-- Dynamic batch results injected here -->
+              </div>
+            </div>
+            <div class="result-content hidden" id="result-content-video">
+              <div class="result-video-wrap">
+                <video id="result-video" controls loop autoplay muted playsinline>
+                  <source id="result-video-src" src="" type="video/mp4" />
+                </video>
+                <div class="result-image-actions">
+                  <a id="download-video-btn" href="#" download="tryon_360.mp4" class="action-btn">Download Video</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Error State -->
+          <div class="results-error hidden" id="results-error">
+            <h3>Error</h3>
+            <p id="error-message">An unexpected error occurred.</p>
+            <button class="btn-outline error-retry" onclick="resetUI()">Try Again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- FOOTER                                                         -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">AURA.</div>
+      <p class="footer-credit">Advanced Virtual Try-On System</p>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- IMAGE ZOOM MODAL                                               -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <div class="zoom-modal hidden" id="zoom-modal" onclick="this.classList.add('hidden')">
+    <div class="zoom-modal-content">
+      <img id="zoom-image" src="" alt="Detailed view" />
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- CAMERA MODAL                                                   -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <div class="camera-modal hidden" id="camera-modal">
+    <div class="camera-modal-content">
+      <div class="camera-header">
+        <h3 id="camera-title">Take Photo</h3>
+        <button type="button" class="close-camera-btn" onclick="closeCamera()">✕</button>
+      </div>
+      <div class="camera-video-wrap">
+        <video id="camera-video" autoplay playsinline></video>
+        <canvas id="camera-canvas" class="hidden"></canvas>
+      </div>
+      <div class="camera-actions">
+        <button type="button" class="btn-generate" id="take-photo-btn" onclick="takePhoto()">
+          📸 Capture
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/app.js"></script>
+</body>
+
+</html>

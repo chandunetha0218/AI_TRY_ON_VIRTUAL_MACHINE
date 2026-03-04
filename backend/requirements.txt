@@ -1,0 +1,59 @@
+# ==============================================================================
+# AI Virtual Try-On — Backend Dependencies
+# ==============================================================================
+# To install:  pip install -r requirements.txt
+# For GPU:     pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+
+# ── Web Framework ──────────────────────────────────────────────────────────────
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+python-multipart==0.0.9           # Required for FastAPI file uploads
+
+# ── Configuration & Validation ─────────────────────────────────────────────────
+pydantic==2.7.1
+pydantic-settings==2.2.1
+
+# ── Database: MongoDB (Async) ──────────────────────────────────────────────────
+motor==3.4.0                      # Async MongoDB driver (built on PyMongo)
+pymongo==4.7.2                    # Sync driver (needed by Celery worker)
+
+# ── Task Queue ─────────────────────────────────────────────────────────────────
+celery[redis]==5.4.0
+redis==5.0.4
+flower==2.0.1                     # Celery monitoring UI (optional, very useful)
+
+# ── Object Storage ────────────────────────────────────────────────────────────
+boto3==1.34.107                   # AWS S3 / Cloudflare R2 client
+
+# ── HTTP Requests (for downloading images from S3 in workers) ─────────────────
+requests==2.32.2
+httpx==0.27.0
+
+# ── Image Processing ───────────────────────────────────────────────────────────
+Pillow==10.3.0
+numpy==1.26.4
+opencv-python-headless==4.9.0.80  # headless = no GUI, suitable for Docker
+
+# ── Deep Learning: PyTorch (CPU version for dev; use CUDA wheel in production) ─
+# torch==2.3.0
+# torchvision==0.18.0
+# For GPU: replace above with:
+# torch==2.3.0+cu118
+# torchvision==0.18.0+cu118
+
+# ── Diffusion Models (HuggingFace Ecosystem) ──────────────────────────────────
+diffusers==0.27.2
+transformers==4.40.2
+accelerate==0.30.0
+safetensors==0.4.3
+xformers==0.0.26.post1            # Flash attention for memory-efficient inference
+
+# ── Computer Vision (DensePose / Detectron2) ──────────────────────────────────
+# Detectron2 must be installed separately from Facebook's WHL — not on PyPI
+# Install via: pip install detectron2 -f https://dl.fbaipublicfiles.com/detectron2/wheels/cu118/torch2.3/index.html
+# densepose is bundled with detectron2's projects directory
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+python-dotenv==1.0.1
+tqdm==4.66.4
+loguru==0.7.2

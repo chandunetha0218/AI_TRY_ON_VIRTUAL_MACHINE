@@ -1,0 +1,46 @@
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+
+# ── Virtual Environment ────────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ── Environment Variables ──────────────────────────────────────────────────────
+.env
+!.env.example
+
+# ── Model Weights (too large for git — use DVC or download scripts) ────────────
+models/
+*.pth
+*.pkl
+*.safetensors
+*.bin
+
+# ── Logs & Temporary Files ─────────────────────────────────────────────────────
+*.log
+logs/
+tmp/
+temp/
+*.mp4
+*.avi
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+
+# ── Docker ────────────────────────────────────────────────────────────────────
+*.tar
+
+# ── Node / Frontend ───────────────────────────────────────────────────────────
+node_modules/
+.next/
